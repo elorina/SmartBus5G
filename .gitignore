@@ -1,0 +1,10 @@
+node_modules/
+frontend/dist/
+backend/**/bin/
+backend/**/obj/
+backend/**/publish/
+backend/SmartBus.Api/wwwroot/
+*.db
+*.db-shm
+*.db-wal
+.vs/

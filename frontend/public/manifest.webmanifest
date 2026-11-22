@@ -1,0 +1,14 @@
+{
+  "name": "SmartBus 5G Prishtina",
+  "short_name": "SmartBus 5G",
+  "description": "Gjurmimi i autobusëve urbanë të Prishtinës në kohë reale përmes 5G.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#3730a3",
+  "lang": "sq",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
