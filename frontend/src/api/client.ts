@@ -20,9 +20,41 @@ export class ApiError extends Error {
   }
 }
 
+const TOKEN_KEY = 'smartbus.operatorToken';
+
+/** Token-i JWT i operatorit (ruhet vetëm për sesionin e shfletuesit). */
+export function getAuthToken(): string | null {
+  try {
+    return sessionStorage.getItem(TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function setAuthToken(token: string | null) {
+  try {
+    if (token) sessionStorage.setItem(TOKEN_KEY, token);
+    else sessionStorage.removeItem(TOKEN_KEY);
+  } catch {
+    /* sessionStorage i padisponueshëm */
+  }
+}
+
+export function logout() {
+  setAuthToken(null);
+}
+
+/** Hyrja e operatorit. Hedh ApiError me mesazhin e serverit nëse dështon. */
+export async function login(username: string, password: string): Promise<void> {
+  const r = await apiSend<{ token: string }>('POST', '/api/auth/login', { username, password });
+  setAuthToken(r.token);
+}
+
 function headers(extra?: HeadersInit, mode: NetMode = currentMode): Headers {
   const h = new Headers(extra);
   if (mode !== 'real') h.set('X-Network-Mode', mode);
+  const token = getAuthToken();
+  if (token) h.set('Authorization', `Bearer ${token}`);
   return h;
 }
 

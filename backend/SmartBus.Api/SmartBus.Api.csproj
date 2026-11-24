@@ -8,12 +8,16 @@
   </PropertyGroup>
 
   <ItemGroup>
-<<<<<<< Updated upstream
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="9.0.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.15" />
 =======
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="9.0.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="9.0.0" />
 >>>>>>> Stashed changes
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Data\route-waypoints.json" LogicalName="route-waypoints.json" />
   </ItemGroup>
 
 </Project>
