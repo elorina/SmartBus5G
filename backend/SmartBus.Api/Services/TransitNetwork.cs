@@ -22,16 +22,29 @@ public sealed class NetworkSnapshot
         Source = source;
         Stations = stations.ToDictionary(s => s.Id);
         Lines = lines.ToDictionary(l => l.Id);
-        Routes = lines.ToDictionary(
-            l => l.Id,
-            l => new RouteGeometry(l.StationIds.Select(id => (Stations[id].Lat, Stations[id].Lng)).ToList()));
+        Routes = lines.ToDictionary(l => l.Id, l => BuildRoute(l));
+    }
+
+    /// <summary>Polilinja e linjës: stacionet bashkë me pikat e rrugës reale mes tyre (nëse ka të dhëna).</summary>
+    private RouteGeometry BuildRoute(BusLine line)
+    {
+        var points = new List<(double Lat, double Lng)>();
+        var stationIdx = new List<int>(line.StationIds.Count);
+        for (var i = 0; i < line.StationIds.Count; i++)
+        {
+            if (i > 0) points.AddRange(RouteWaypoints.Between(line.StationIds[i - 1], line.StationIds[i]));
+            var st = Stations[line.StationIds[i]];
+            stationIdx.Add(points.Count);
+            points.Add((st.Lat, st.Lng));
+        }
+        return new RouteGeometry(points, stationIdx);
     }
 
     /// <summary>Distanca e stacionit me indeks <paramref name="index"/> nga fillimi i udhëtimit në drejtimin e dhënë.</summary>
     public double StationDistance(string lineId, int index, int direction)
     {
         var route = Routes[lineId];
-        var s = route.Cumulative[index];
+        var s = route.StationOffsets[index];
         return direction == 0 ? s : route.Length - s;
     }
 

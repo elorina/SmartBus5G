@@ -38,7 +38,12 @@ public sealed class RouteGeometry
     public IReadOnlyList<double> Cumulative { get; }
     public double Length { get; }
 
-    public RouteGeometry(IReadOnlyList<(double Lat, double Lng)> points)
+    /// <summary>Distanca (m) e secilit stacioni nga fillimi, në drejtimin 0. Pikat e ndërmjetme të rrugës nuk janë stacione.</summary>
+    public IReadOnlyList<double> StationOffsets { get; }
+
+    /// <param name="points">Polilinja e plotë (stacionet + pikat e ndërmjetme të rrugës).</param>
+    /// <param name="stationPointIndices">Indeksi i secilit stacion brenda <paramref name="points"/>; nëse mungon, çdo pikë është stacion.</param>
+    public RouteGeometry(IReadOnlyList<(double Lat, double Lng)> points, IReadOnlyList<int>? stationPointIndices = null)
     {
         Points = points;
         var cum = new double[points.Count];
@@ -46,6 +51,7 @@ public sealed class RouteGeometry
             cum[i] = cum[i - 1] + Geo.Haversine(points[i - 1].Lat, points[i - 1].Lng, points[i].Lat, points[i].Lng);
         Cumulative = cum;
         Length = cum[^1];
+        StationOffsets = (stationPointIndices ?? Enumerable.Range(0, points.Count).ToArray()).Select(i => cum[i]).ToArray();
     }
 
     /// <summary>Pozicioni dhe drejtimi në distancën <paramref name="s"/> (drejtimi 0).</summary>

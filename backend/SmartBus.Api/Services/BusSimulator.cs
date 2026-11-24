@@ -126,8 +126,8 @@ public sealed class BusSimulator(
         {
             var route = snap.Routes[line.Id];
             var n = line.StationIds.Count;
-            var forward = Enumerable.Range(0, n).Select(i => route.Cumulative[i]).ToArray();
-            var backward = Enumerable.Range(0, n).Select(i => route.Length - route.Cumulative[n - 1 - i]).ToArray();
+            var forward = Enumerable.Range(0, n).Select(i => route.StationOffsets[i]).ToArray();
+            var backward = Enumerable.Range(0, n).Select(i => route.Length - route.StationOffsets[n - 1 - i]).ToArray();
             double[][] stops = [forward, backward];
 
             var planned = snap.PlannedTripSeconds(line);
