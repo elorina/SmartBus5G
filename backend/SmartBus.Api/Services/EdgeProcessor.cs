@@ -5,7 +5,7 @@ namespace SmartBus.Api.Services;
 public static class StatusRules
 {
     /// <summary>
-    /// Sipas punimit: vonesë &lt; 1 min → "on-time", 1–5 min → "delayed", &gt; 5 min → "traffic-jam".
+    /// Pragjet: vonesë &lt; 1 min → "on-time", 1–5 min → "delayed", &gt; 5 min → "traffic-jam".
     /// </summary>
     public static BusStatus Classify(double delaySeconds) => delaySeconds switch
     {
