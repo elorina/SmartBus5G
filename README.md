@@ -143,11 +143,13 @@ Butoni në krye (pika jeshile = SSE live, e verdhë = polling) hap cilësimet: *
 
 Header opsional për çdo kërkesë: `X-Network-Mode: 4G | 5G` (emulim).
 
+**Autentikimi i operatorit (JWT):** `POST /api/auth/login` me `{"username","password"}` kthen `token`. Dërgoje si `Authorization: Bearer <token>` te `/api/analytics/*`, `/api/sim/*` dhe `/api/auth/me`. Në zhvillim kredencialet janë në `appsettings.Development.json` (përdorues `operator`); **mos i përdor në prodhim**.
+
 ### Shembull: dërgimi i telemetrisë nga OBU reale
 
 ```bash
 curl -X POST http://localhost:5080/api/telemetry \
-  -H "Content-Type: application/json" -H "X-Api-Key: ndrysho-kete-celes-obu" \
+  -H "Content-Type: application/json" -H "X-Api-Key: <Telemetry:ApiKey>" \
   -d '[{"busId":"TRB500-01","lineId":"L4","direction":0,"tripStart":"2026-11-21T10:00:00Z",
         "lat":42.6575,"lng":21.173,"speedKmh":28,"heading":300,
         "passengersOnBoard":34,"boarded":3,"alighted":1,"timestamp":"2026-11-21T10:05:00Z"}]'
@@ -164,7 +166,10 @@ Teltonika TRB500 mund ta dërgojë këtë me HTTP POST (ose përmes Node-RED në
 | `Simulation:Enabled` | `true` | Nis simulatorin e autobusëve |
 | `Simulation:RespectServiceHours` | `false` | `true` = autobusët vetëm 06:00–00:00 |
 | `Simulation:MaxBusesPerLine` | `6` | |
-| `Telemetry:ApiKey` | `ndrysho-kete-celes-obu` | **Ndryshoje** para publikimit |
+| `Telemetry:ApiKey` | *(bosh)* | Çelësi për `/api/telemetry` dhe `/api/admin/*`. Pa të, ato kthejnë 401. Vendose me variabël mjedisi `Telemetry__ApiKey` ose `dotnet user-secrets`. Në zhvillim vjen nga `appsettings.Development.json` |
+| `Auth:Username` / `Auth:Password` | *(bosh)* | Kredencialet e operatorit. Pa to hyrja çaktivizohet. Në prodhim: `Auth__Username`, `Auth__Password` |
+| `Auth:JwtKey` | *(bosh)* | Çelësi i nënshkrimit JWT, të paktën 32 karaktere (`Auth__JwtKey`). Pa të përdoret çelës i përkohshëm |
+| `Auth:TokenMinutes` | `480` | Jetëgjatësia e token-it |
 | `ConnectionStrings:Default` | `Server=localhost;Database=SmartBusDB;Integrated Security=True;...` | SQL Server – shih `database/README.md` |
 
 ---
