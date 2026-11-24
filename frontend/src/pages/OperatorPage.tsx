@@ -1,13 +1,77 @@
 import { useEffect, useState } from 'react';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { apiGet, apiSend } from '../api/client';
+import { ApiError, apiGet, apiSend, getAuthToken, login, logout } from '../api/client';
 import type { AnalyticsSummary, TrendPoint } from '../api/types';
 import { Empty, Kpi, LineChip, Spinner } from '../components/ui';
 import { useApp } from '../context/AppContext';
 import { formatClock, fmt, STATUS_LABEL } from '../utils/format';
 
+/** Paneli i operatorit kërkon hyrje (JWT). Pa token shfaqet forma e hyrjes. */
 export function OperatorPage() {
+  const [authed, setAuthed] = useState(() => !!getAuthToken());
+  if (!authed) return <LoginForm onSuccess={() => setAuthed(true)} />;
+  return (
+    <OperatorDashboard
+      onLogout={() => {
+        logout();
+        setAuthed(false);
+      }}
+    />
+  );
+}
+
+function LoginForm({ onSuccess }: { onSuccess: () => void }) {
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      await login(username.trim(), password);
+      onSuccess();
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="page">
+      <h2 className="mb-s">Hyrje për operatorin</h2>
+      <form className="card form-grid" onSubmit={submit}>
+        <p className="muted small span-2">Paneli analitik dhe simulimi i incidenteve janë të rezervuara për operatorët.</p>
+        <label className="span-2">
+          Emri i përdoruesit
+          <input className="input" autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} required />
+        </label>
+        <label className="span-2">
+          Fjalëkalimi
+          <input className="input" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+        </label>
+        {error && <p className="small span-2" role="alert" style={{ color: 'var(--bad)' }}>{error}</p>}
+        <button className="btn btn-primary span-2" type="submit" disabled={busy}>
+          {busy ? 'Duke hyrë…' : 'Hyr'}
+        </button>
+      </form>
+    </div>
+  );
+}
+
+function OperatorDashboard({ onLogout }: { onLogout: () => void }) {
   const { alerts, lastUpdated, pushToast, network } = useApp();
+  const handleAuth = (e: unknown) => {
+    if (e instanceof ApiError && e.status === 401) {
+      pushToast('Sesioni skadoi. Hyr përsëri.', 'warn');
+      onLogout();
+      return true;
+    }
+    return false;
+  };
   const [summary, setSummary] = useState<AnalyticsSummary | null>(null);
   const [trend, setTrend] = useState<TrendPoint[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -16,11 +80,14 @@ export function OperatorPage() {
   useEffect(() => {
     apiGet<AnalyticsSummary>('/api/analytics/summary')
       .then((s) => (setSummary(s), setError(null)))
-      .catch((e: Error) => setError(e.message));
+      .catch((e: Error) => {
+        if (!handleAuth(e)) setError(e.message);
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lastUpdated]);
 
   useEffect(() => {
-    const load = () => apiGet<TrendPoint[]>('/api/analytics/trend').then(setTrend).catch(() => {});
+    const load = () => apiGet<TrendPoint[]>('/api/analytics/trend').then(setTrend).catch((e) => void handleAuth(e));
     load();
     const t = window.setInterval(load, 30_000);
     return () => window.clearInterval(t);
@@ -31,12 +98,16 @@ export function OperatorPage() {
       const r = await apiSend<{ affectedBuses: number }>('POST', '/api/sim/incident', { lineId: incidentLine, seconds: 300 });
       pushToast(`Bllokadë e simuluar: ${r.affectedBuses} autobusë në linjën ${network?.lines.find((l) => l.id === incidentLine)?.number}.`, 'warn');
     } catch (e) {
-      pushToast(`Gabim: ${(e as Error).message}`, 'bad');
+      if (!handleAuth(e)) pushToast(`Gabim: ${(e as Error).message}`, 'bad');
     }
   };
   const clear = async () => {
-    await apiSend('POST', '/api/sim/clear').catch(() => {});
-    pushToast('Trafiku u normalizua.', 'ok');
+    try {
+      await apiSend('POST', '/api/sim/clear');
+      pushToast('Trafiku u normalizua.', 'ok');
+    } catch (e) {
+      if (!handleAuth(e)) pushToast(`Gabim: ${(e as Error).message}`, 'bad');
+    }
   };
 
   if (error && !summary) return <Empty>Nuk u ngarkuan të dhënat ({error}).</Empty>;
@@ -48,7 +119,12 @@ export function OperatorPage() {
 
   return (
     <div className="page">
-      <h2 className="mb-s">Përmbledhje analitike</h2>
+      <div className="row gap-s wrap mb-s" style={{ justifyContent: 'space-between' }}>
+        <h2>Përmbledhje analitike</h2>
+        <button className="btn btn-ghost" onClick={onLogout}>
+          Dil
+        </button>
+      </div>
       <div className="kpis">
         <Kpi label="Autobusë aktivë" value={summary.activeBuses} />
         <Kpi label="Vonesa mesatare" value={`${fmt(summary.avgDelaySeconds / 60, 1)} min`} tone={summary.avgDelaySeconds > 300 ? 'bad' : summary.avgDelaySeconds > 60 ? 'warn' : 'ok'} />

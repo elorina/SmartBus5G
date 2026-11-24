@@ -247,3 +247,19 @@ export interface PerfCompare {
     clientLatencyPct: number | null;
   };
 }
+
+export interface PerfHistogramBin {
+  fromMs: number;
+  toMs: number;
+  count4G: number;
+  count5G: number;
+  pct4G: number;
+  pct5G: number;
+}
+
+export interface PerfHistogram {
+  binWidthMs: number;
+  samples4G: number;
+  samples5G: number;
+  bins: PerfHistogramBin[];
+}

@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using SmartBus.Api.Data;
 using SmartBus.Api.Endpoints;
 using SmartBus.Api.Services;
@@ -41,7 +43,34 @@ builder.Services.AddCors(o => o.AddDefaultPolicy(p =>
 }));
 builder.Services.AddProblemDetails();
 
+// --- Autentikimi i operatorit (JWT) ---
+var authSettings = new AuthSettings(builder.Configuration);
+builder.Services.AddSingleton(authSettings);
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(o =>
+    {
+        o.MapInboundClaims = false;
+        o.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidIssuer = AuthSettings.Issuer,
+            ValidAudience = AuthSettings.Audience,
+            IssuerSigningKey = authSettings.Key,
+            NameClaimType = "name",
+            RoleClaimType = "role",
+            ClockSkew = TimeSpan.FromMinutes(1)
+        };
+    });
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy(AuthSettings.OperatorPolicy, p => p.RequireRole(AuthSettings.OperatorRole));
+
 var app = builder.Build();
+
+if (string.IsNullOrWhiteSpace(app.Configuration["Telemetry:ApiKey"]))
+    app.Logger.LogWarning("Telemetry:ApiKey nuk është vendosur: /api/telemetry dhe /api/admin/* kthejnë 401. Vendose me variabël mjedisi Telemetry__ApiKey ose user-secrets.");
+if (!authSettings.Enabled)
+    app.Logger.LogWarning("Auth:Username / Auth:Password nuk janë vendosur: hyrja e operatorit është e çaktivizuar.");
+else if (authSettings.UsesGeneratedKey)
+    app.Logger.LogWarning("Auth:JwtKey mungon ose është <32 karaktere: përdoret çelës i përkohshëm (tokenat skadojnë me rinisjen).");
 
 // Baza krijohet me skriptet /database/*.sql në SSMS. Opsionale: Database:AutoCreate=true e krijon me EF.
 using (var scope = app.Services.CreateScope())
@@ -55,12 +84,15 @@ using (var scope = app.Services.CreateScope())
 
 app.UseExceptionHandler();
 app.UseCors();
+app.UseAuthentication();
+app.UseAuthorization();
 app.UseMiddleware<NetworkEmulationMiddleware>();
 
 // Frontend-i React i ndërtuar (npm run build → wwwroot) shërbehet nga i njëjti server.
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
+app.MapAuthEndpoints();
 app.MapTransitEndpoints();
 app.MapPerfEndpoints();
 app.MapRadioEndpoints();

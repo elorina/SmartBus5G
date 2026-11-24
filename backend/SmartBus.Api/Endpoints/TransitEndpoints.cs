@@ -126,8 +126,11 @@ public static class TransitEndpoints
             catch (OperationCanceledException) { /* klienti u shkëput */ }
         });
 
-        api.MapGet("/analytics/summary", (AnalyticsService a) => Results.Ok(a.Summary()));
-        api.MapGet("/analytics/trend", (AnalyticsService a) => Results.Ok(a.Trend()));
+        // Vetëm për operatorin (JWT me rolin "operator").
+        api.MapGet("/analytics/summary", (AnalyticsService a) => Results.Ok(a.Summary()))
+            .RequireAuthorization(AuthSettings.OperatorPolicy);
+        api.MapGet("/analytics/trend", (AnalyticsService a) => Results.Ok(a.Trend()))
+            .RequireAuthorization(AuthSettings.OperatorPolicy);
 
         // Hyrja e telemetrisë nga OBU reale (p.sh. Teltonika TRB500 me HTTP POST / Node-RED).
         api.MapPost("/telemetry", async (HttpContext ctx, TelemetryMessage[] messages, ITelemetryBus bus, TransitNetwork net, IConfiguration cfg) =>
@@ -157,8 +160,9 @@ public static class TransitEndpoints
             if (!net.Lines.ContainsKey(req.LineId)) return Results.NotFound();
             var n = sim.TriggerIncident(req.LineId, Math.Clamp(req.Seconds ?? 240, 30, 900));
             return Results.Ok(new { affectedBuses = n });
-        });
-        api.MapPost("/sim/clear", (BusSimulator sim) => { sim.ClearIncidents(); return Results.Ok(); });
+        }).RequireAuthorization(AuthSettings.OperatorPolicy);
+        api.MapPost("/sim/clear", (BusSimulator sim) => { sim.ClearIncidents(); return Results.Ok(); })
+            .RequireAuthorization(AuthSettings.OperatorPolicy);
     }
 
     public sealed record IncidentRequest(string LineId, int? Seconds);
