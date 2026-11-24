@@ -5,7 +5,7 @@ namespace SmartBus.Api.Data;
 /// <summary>
 /// Të dhëna demonstruese për rrjetin urban të Prishtinës.
 /// Koordinatat e stacioneve janë të përafërta; linjat janë të modeluara për demonstrim
-/// (frekuencat ndjekin punimin: linja 4 Mat → Gërmi çdo 5 min, të tjerat 10–30 min).
+/// (linja 4 Mati 1 → Gërmia çdo 5 min, të tjerat çdo 10–30 min).
 /// Për prodhim, këto zëvendësohen me GTFS / orarin zyrtar të operatorit.
 /// </summary>
 public static class PrishtinaNetwork
@@ -13,7 +13,7 @@ public static class PrishtinaNetwork
     public static readonly IReadOnlyList<Station> Stations =
     [
         new("S01", "Stacioni i Autobusëve", 42.6455, 21.1400),
-        new("S02", "Kalabria (UBT)", 42.6445, 21.1475),
+        new("S02", "Kalabria", 42.6445, 21.1475),
         new("S03", "Lakrishte", 42.6470, 21.1555),
         new("S04", "QKUK – Spitali", 42.6505, 21.1600),
         new("S05", "Dardania", 42.6540, 21.1525),
@@ -50,11 +50,11 @@ public static class PrishtinaNetwork
             ["S16", "S15", "S23", "S09", "S12", "S13", "S18"]),
         new("L5", "5", "Hajvali", "Sheshi Skënderbeu", "#ea580c", 20, 20, 80,
             ["S21", "S16", "S15", "S07", "S08", "S09"]),
-        new("L6", "6", "Kalabria (UBT)", "Rruga B", "#0891b2", 30, 18, 80,
+        new("L6", "6", "Kalabria", "Rruga B", "#0891b2", 30, 18, 80,
             ["S02", "S22", "S03", "S04", "S06", "S15", "S16", "S17"]),
     ];
 
-    /// <summary>Orari i shërbimit: 06:00 – 00:00 (sipas punimit).</summary>
+    /// <summary>Orari i shërbimit: 06:00 – 00:00 .</summary>
     public static readonly TimeOnly ServiceStart = new(6, 0);
     public static readonly TimeOnly ServiceEnd = new(23, 59);
 }

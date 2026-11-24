@@ -1,32 +1,32 @@
 # SmartBus 5G Prishtina
 
-Aplikacion demonstrues për punimin **"Zhvillimi i një aplikacioni për rrjetat 5G për të ndihmuar udhëtarët e autobusëve në Prishtinë"**.
+Aplikacion demonstrues që tregon si mund të përdoret rrjeti 5G për të ndihmuar udhëtarët e autobusëve urbanë në Prishtinë.
 
 - **Backend:** ASP.NET Core (.NET 10), Minimal API, EF Core + SQL Server (SSMS), Server-Sent Events
 - **Frontend:** React 19 + TypeScript + Vite, Leaflet/OpenStreetMap, Recharts, i dizajnuar **mobile-first** (PWA, mund të instalohet në telefon)
 
 ---
 
-## 1. Kërkesat e aplikacionit (nga punimi)
+## 1. Kërkesat e aplikacionit
 
 ### Kërkesat funksionale
 
-| # | Kërkesa | Burimi në punim | Ku realizohet |
-|---|---------|-----------------|---------------|
-| F1 | Lokalizimi i autobusëve në kohë reale në hartë | V.A, VI.B.1 | `MapPage`, `/api/stream/buses` |
-| F2 | Parashikimi i kohës së mbërritjes (ETA) nga distanca + shpejtësia mesatare | VI.B.2 | `EtaService.cs`, `/api/stations/{id}/arrivals` |
-| F3 | Hartë interaktive (zoom, lëvizje, zgjedhje e autobusit/stacionit) | VI.B.3 | `MapPage` (Leaflet) |
-| F4 | Stacionet në hartë, zgjedhja e stacionit dhe autobusët që kalojnë aty | VI.B.4 | `StationsPage`, `StationDetailPage` |
-| F5 | Statusi automatik: < 1 min **në kohë**, 1–5 min **me vonesë**, > 5 min **bllokadë trafiku** | V.D, VI.B.5 | `StatusRules` në `EdgeProcessor.cs` |
-| F6 | Numërimi i pasagjerëve (APC) dhe niveli i mbushjes | V.B | telemetria `passengersOnBoard/boarded`, `OccupancyBar` |
-| F7 | Përmbledhje analitike për operatorët (aktivë, vonesa mesatare, shpërndarja e statusit) | VI.B.6 | `OperatorPage`, `/api/analytics/*` |
-| F8 | Orari 06:00–00:00 për çdo linjë me frekuencë (linja 4 Mat → Gërmi çdo 5 min, të tjerat 10–30 min) | VI.B.7 | `SchedulePage`, `ScheduleService` |
-| F9 | Përditësime çdo 2.5 s me SSE; **Polling** automatik si rezervë | V.D | `useLiveBuses.ts` |
-| F10 | Testi i performancës 4G vs 5G: kohëzgjatja, intervali, stacioni; latenca e klientit, koha e serverit, renderimi, madhësia, gabimet; latenca e rrjetit, throughput, jitter, P95 | VI.C | `PerfPage`, `/api/perf/*` |
-| F11 | Sesionet e etiketuara 4G/5G dhe eksport CSV/JSON | VI.C | `/api/perf/sessions/{id}/export` |
-| F12 | Detektimi i rrjetit me `navigator.connection` | VII | `useNetworkInfo.ts` |
-| F13 | Njoftime për vonesa + "më njofto kur autobusi është 3 min larg" | VIII (punë e ardhshme) | `AppContext.tsx` |
-| F14 | Hyrja e telemetrisë nga OBU reale (Teltonika TRB500) | III.A.2 | `POST /api/telemetry` |
+| # | Kërkesa | Ku realizohet |
+|---|---------|---------------|
+| F1 | Lokalizimi i autobusëve në kohë reale në hartë | `MapPage`, `/api/stream/buses` |
+| F2 | Parashikimi i kohës së mbërritjes (ETA) nga distanca + shpejtësia mesatare | `EtaService.cs`, `/api/stations/{id}/arrivals` |
+| F3 | Hartë interaktive (zoom, lëvizje, zgjedhje e autobusit/stacionit) | `MapPage` (Leaflet) |
+| F4 | Stacionet në hartë, zgjedhja e stacionit dhe autobusët që kalojnë aty | `StationsPage`, `StationDetailPage` |
+| F5 | Statusi automatik: < 1 min **në kohë**, 1–5 min **me vonesë**, > 5 min **bllokadë trafiku** | `StatusRules` në `EdgeProcessor.cs` |
+| F6 | Numërimi i pasagjerëve (APC) dhe niveli i mbushjes | telemetria `passengersOnBoard/boarded`, `OccupancyBar` |
+| F7 | Përmbledhje analitike për operatorët (aktivë, vonesa mesatare, shpërndarja e statusit) | `OperatorPage`, `/api/analytics/*` |
+| F8 | Orari 06:00–00:00 për çdo linjë me frekuencë (linja 4 Mat → Gërmi çdo 5 min, të tjerat 10–30 min) | `SchedulePage`, `ScheduleService` |
+| F9 | Përditësime çdo 2.5 s me SSE; **Polling** automatik si rezervë | `useLiveBuses.ts` |
+| F10 | Testi i performancës 4G vs 5G: kohëzgjatja, intervali, stacioni; latenca e klientit, koha e serverit, renderimi, madhësia, gabimet; latenca e rrjetit, throughput, jitter, P95 | `PerfPage`, `/api/perf/*` |
+| F11 | Sesionet e etiketuara 4G/5G dhe eksport CSV/JSON | `/api/perf/sessions/{id}/export` |
+| F12 | Detektimi i rrjetit me `navigator.connection` | `useNetworkInfo.ts` |
+| F13 | Njoftime për vonesa + "më njofto kur autobusi është 3 min larg" | `AppContext.tsx` |
+| F14 | Hyrja e telemetrisë nga OBU reale (IoT gateway 5G) | `POST /api/telemetry` |
 
 ### Kërkesat jo-funksionale
 
@@ -36,7 +36,7 @@ Aplikacion demonstrues për punimin **"Zhvillimi i një aplikacioni për rrjetat
 - **Shkallëzueshmëri:** broker-i i mesazheve është abstraksion (`ITelemetryBus`) – zëvendësohet me MQTT/Kafka pa ndryshuar logjikën.
 - **Siguria:** endpoint-i i telemetrisë kërkon `X-Api-Key`; validim i koordinatave dhe linjave.
 
-### Arkitektura (pasqyrim i Fig. 1–3 të punimit)
+### Arkitektura
 
 ```
  Shtresa e terrenit          Edge / MEC                         Cloud
@@ -68,7 +68,7 @@ npm install
 npm run dev
 ```
 
-Hape **http://localhost:5173**. Simulatori nis automatikisht 18 autobusë në 6 linja.
+Hape **http://localhost:5173**. Simulatori nis automatikisht autobusët (rreth 28) në 6 linja, mbi rrugë reale të OpenStreetMap.
 
 ### Në telefon (i njëjti Wi-Fi)
 
@@ -91,7 +91,7 @@ dotnet publish -c Release -o publish
 
 Pastaj gjithçka hapet në **http://localhost:5080**. (Nëse backend-i ishte nisur para se të krijohej `wwwroot`, rinise.)
 
-Publikimi mund të bëhet në **Azure App Service** (siç përmendet në punim). SSE funksionon në HTTP/1.1 dhe HTTP/2 pa konfigurim shtesë; Azure jep edhe HTTPS, që duhet për gjeolokacionin dhe njoftimet në telefon.
+Publikimi mund të bëhet, p.sh., në **Azure App Service**. SSE funksionon në HTTP/1.1 dhe HTTP/2 pa konfigurim shtesë; Azure jep edhe HTTPS, që duhet për gjeolokacionin dhe njoftimet në telefon.
 
 ---
 
@@ -109,7 +109,7 @@ Butoni në krye (pika jeshile = SSE live, e verdhë = polling) hap cilësimet: *
 
 ### Emulimi 4G/5G – shpjegim i ndershëm
 
-- **Rrjet real:** asnjë vonesë shtesë; matet rrjeti i vërtetë i pajisjes. Kjo është metoda e punimit (telefoni lidhet realisht me 4G ose 5G dhe sesioni etiketohet).
+- **Rrjet real:** asnjë vonesë shtesë; matet rrjeti i vërtetë i pajisjes. Kjo është metoda më e besueshme (telefoni lidhet realisht me 4G ose 5G dhe sesioni etiketohet).
 - **Emulim në server:** serveri shton vonesë tipike (5G ≈ 12 ± 4 ms, 4G ≈ 55 ± 20 ms me shpërthime të rastësishme) që demonstrimi të funksionojë edhe në Wi-Fi. Rezultatet e emuluara shënohen "emulim" në listën e sesioneve.
 - Formulat: latenca e rrjetit = koha totale në klient − `Server-Timing`; jitter = mesatarja e ndryshimeve absolute mes matjeve të njëpasnjëshme; throughput = bajtët × 8 / koha (kbps).
 

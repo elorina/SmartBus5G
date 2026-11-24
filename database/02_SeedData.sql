@@ -15,7 +15,7 @@ DELETE FROM dbo.Stations;
 
 INSERT INTO dbo.Stations (Id, Name, Lat, Lng) VALUES
  (N'S01', N'Stacioni i Autobusëve',   42.645500, 21.140000),
- (N'S02', N'Kalabria (UBT)',          42.644500, 21.147500),
+ (N'S02', N'Kalabria',          42.644500, 21.147500),
  (N'S03', N'Lakrishte',               42.647000, 21.155500),
  (N'S04', N'QKUK – Spitali',          42.650500, 21.160000),
  (N'S05', N'Dardania',                42.654000, 21.152500),
@@ -45,7 +45,7 @@ INSERT INTO dbo.Lines (Id, Number, FromName, ToName, Color, FrequencyMinutes, Pl
  (N'L3', N'3', N'Emshir',                N'Arbëria',          '#9333ea', 12, 18,  80),
  (N'L4', N'4', N'Mati 1',                N'Gërmia',           '#e11d48',  5, 18, 100),
  (N'L5', N'5', N'Hajvali',               N'Sheshi Skënderbeu','#ea580c', 20, 20,  80),
- (N'L6', N'6', N'Kalabria (UBT)',        N'Rruga B',          '#0891b2', 30, 18,  80);
+ (N'L6', N'6', N'Kalabria',        N'Rruga B',          '#0891b2', 30, 18,  80);
 
 INSERT INTO dbo.LineStations (LineId, Seq, StationId) VALUES
  (N'L1',1,N'S01'),(N'L1',2,N'S22'),(N'L1',3,N'S05'),(N'L1',4,N'S10'),(N'L1',5,N'S08'),(N'L1',6,N'S23'),(N'L1',7,N'S15'),(N'L1',8,N'S14'),

@@ -1,5 +1,5 @@
 ﻿/* =====================================================================
-   SmartBus 5G Prishtina - SKRIPTI 4/4: Pyetje shembull (për punimin / demonstrim)
+   SmartBus 5G Prishtina - SKRIPTI 4/4: Pyetje shembull (për demonstrim)
    ===================================================================== */
 USE SmartBusDB;
 GO

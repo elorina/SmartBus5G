@@ -1,7 +1,7 @@
 # Përmbledhje e projektit SmartBus 5G Prishtina (për bisedë të re)
 
 ## Konteksti
-- Projekti bazohet në punimin: `C:\Users\Elorina\Downloads\Zhvillimi i një aplikacioni për rrjetat 5G për të ndihmuar udhtarët e autobusëve në Prishtinë (1).docx` (autore: Vesa Ademi, Natyra Arifi – UBT).
+- Projekti: aplikacion për udhëtarët e autobusëve urbanë në Prishtinë mbi rrjetin 5G.
 - Kërkesa: aplikacion me **backend .NET** dhe **frontend React**, i optimizuar për **mobile**.
 - Vendndodhja e kodit: `C:\Users\Elorina\SmartBus5G`
 - Mjetet në PC: .NET SDK 10.0.102, Node 24, npm 11. Git NUK është i instaluar.
@@ -31,7 +31,7 @@
 - Faqet Operatori dhe Testi 5G ngarkohen me lazy loading.
 
 ### Dokumentim
-- `README.md` – kërkesat funksionale/jo-funksionale (të lidhura me kapitujt e punimit), arkitektura, si të niset, API, konfigurimi, kufizimet.
+- `README.md` – kërkesat funksionale/jo-funksionale , arkitektura, si të niset, API, konfigurimi, kufizimet.
 - `.gitignore`
 
 ## Si niset
