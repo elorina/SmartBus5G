@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { apiGet, apiSend, downloadFile, timedGet } from '../api/client';
-import type { Arrival, PerfCompare, PerfMetrics, PerfSample, PerfSessionSummary } from '../api/types';
+import type { Arrival, PerfCompare, PerfHistogram, PerfMetrics, PerfSample, PerfSessionSummary } from '../api/types';
 import { Kpi, LineChip, Segmented } from '../components/ui';
 import { useApp } from '../context/AppContext';
 import { fmt, formatEta } from '../utils/format';
@@ -56,11 +56,13 @@ export function PerfPage() {
   const [preview, setPreview] = useState<Arrival[] | null>(null);
   const [sessions, setSessions] = useState<PerfSessionSummary[]>([]);
   const [compare, setCompare] = useState<PerfCompare | null>(null);
+  const [histogram, setHistogram] = useState<PerfHistogram | null>(null);
   const runRef = useRef(false);
 
   const refresh = useCallback(() => {
     apiGet<PerfSessionSummary[]>('/api/perf/sessions').then(setSessions).catch(() => {});
     apiGet<PerfCompare>('/api/perf/compare').then(setCompare).catch(() => {});
+    apiGet<PerfHistogram>('/api/perf/histogram').then(setHistogram).catch(() => {});
   }, []);
   useEffect(refresh, [refresh]);
   useEffect(() => () => void (runRef.current = false), []);
@@ -142,6 +144,7 @@ export function PerfPage() {
     { name: 'Dev. standard', '4G': g4?.stdDevNetworkLatencyMs ?? 0, '5G': g5?.stdDevNetworkLatencyMs ?? 0 },
     { name: 'Luhatja', '4G': g4?.jitterMs ?? 0, '5G': g5?.jitterMs ?? 0 },
   ];
+  const histData = (histogram?.bins ?? []).map((b) => ({ range: `${b.fromMs}–${b.toMs}`, '4G': b.pct4G, '5G': b.pct5G }));
   const progress = Math.min(100, (100 * elapsed) / (durationMin * 60_000));
 
   return (
@@ -270,6 +273,28 @@ export function PerfPage() {
                 </BarChart>
               </ResponsiveContainer>
             </div>
+            {histData.length > 0 && (
+              <>
+                <h4 className="mt">Shpërndarja e vonesës (histogramë)</h4>
+                <p className="muted small">
+                  Sa përqind e matjeve bien në çdo interval vonese ({histogram?.samples4G} matje 4G, {histogram?.samples5G} matje 5G).
+                  Një shpërndarje më e ngushtë dhe më majtas do të thotë rrjet më i shpejtë dhe më i qëndrueshëm.
+                </p>
+                <div className="chart">
+                  <ResponsiveContainer width="100%" height={220}>
+                    <BarChart data={histData} margin={{ top: 8, right: 8, bottom: 0, left: -18 }}>
+                      <CartesianGrid stroke="var(--grid)" vertical={false} />
+                      <XAxis dataKey="range" tick={{ fontSize: 10, fill: 'var(--muted)' }} interval="preserveStartEnd" minTickGap={14} />
+                      <YAxis tick={{ fontSize: 11, fill: 'var(--muted)' }} unit="%" />
+                      <Tooltip formatter={(v) => `${v}%`} labelFormatter={(l) => `${l} ms`} contentStyle={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 8 }} />
+                      <Legend wrapperStyle={{ fontSize: 12 }} />
+                      <Bar dataKey="4G" fill="var(--c4g)" radius={[3, 3, 0, 0]} />
+                      <Bar dataKey="5G" fill="var(--c5g)" radius={[3, 3, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </>
+            )}
             <div className="table-wrap">
               <table className="table table-wrap-first">
                 <thead>

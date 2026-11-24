@@ -120,6 +120,17 @@ public static class PerfEndpoints
             return Results.Ok(new { byTag, improvement });
         });
 
+        // Histogramë e vonesës së rrjetit (PerfSamples të suksesshme) për 4G dhe 5G me kosha të përbashkëta.
+        perf.MapGet("/histogram", async (AppDbContext db, int? bins) =>
+        {
+            var rows = await db.PerfSessions.AsNoTracking()
+                .SelectMany(s => s.Samples.Where(x => x.Success).Select(x => new { s.Tag, x.NetworkLatencyMs }))
+                .ToListAsync();
+            var v4 = rows.Where(r => r.Tag == "4G").Select(r => r.NetworkLatencyMs).ToList();
+            var v5 = rows.Where(r => r.Tag == "5G").Select(r => r.NetworkLatencyMs).ToList();
+            return Results.Ok(PerfStats.Histogram(v4, v5, bins ?? 20));
+        });
+
         perf.MapGet("/sessions/{id:guid}/export", async (Guid id, string? format, AppDbContext db) =>
         {
             var s = await db.PerfSessions.Include(x => x.Samples).AsNoTracking().FirstOrDefaultAsync(x => x.Id == id);

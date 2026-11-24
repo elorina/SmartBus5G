@@ -55,6 +55,41 @@ public static class PerfStats
             R(throughputKbps));
     }
 
+    public sealed record HistogramBin(double FromMs, double ToMs, int Count4G, int Count5G, double Pct4G, double Pct5G);
+    public sealed record HistogramResult(double BinWidthMs, int Samples4G, int Samples5G, IReadOnlyList<HistogramBin> Bins);
+
+    /// <summary>
+    /// Histogramë e vonesës së rrjetit për 4G dhe 5G me kosha të përbashkëta (gjerësi e rrumbullakuar),
+    /// që dy shpërndarjet të krahasohen drejtpërdrejt. Pct* janë përqindje e mostrave të secilës etiketë.
+    /// </summary>
+    public static HistogramResult Histogram(IReadOnlyList<double> values4G, IReadOnlyList<double> values5G, int bins = 20)
+    {
+        bins = Math.Clamp(bins, 2, 100);
+        var max = Math.Max(values4G.Count > 0 ? values4G.Max() : 0, values5G.Count > 0 ? values5G.Max() : 0);
+        if (max <= 0)
+            return new HistogramResult(1, values4G.Count, values5G.Count, []);
+
+        // Gjerësia e koshit: shumëfish i 0.5 ms (ose 1 ms+), që kufijtë të lexohen lehtë.
+        var raw = max / bins;
+        var width = raw <= 1 ? Math.Ceiling(raw * 2) / 2 : Math.Ceiling(raw);
+        width = Math.Max(width, 0.5);
+        var count = Math.Max(1, (int)Math.Ceiling(max / width));
+        if (max / width == Math.Floor(max / width)) count++; // vlera maksimale futet në koshin e fundit
+
+        var c4 = new int[count];
+        var c5 = new int[count];
+        foreach (var v in values4G) c4[Math.Min(count - 1, (int)(v / width))]++;
+        foreach (var v in values5G) c5[Math.Min(count - 1, (int)(v / width))]++;
+
+        var result = new List<HistogramBin>(count);
+        for (var i = 0; i < count; i++)
+            result.Add(new HistogramBin(
+                Math.Round(i * width, 2), Math.Round((i + 1) * width, 2), c4[i], c5[i],
+                values4G.Count == 0 ? 0 : Math.Round(100.0 * c4[i] / values4G.Count, 1),
+                values5G.Count == 0 ? 0 : Math.Round(100.0 * c5[i] / values5G.Count, 1)));
+        return new HistogramResult(width, values4G.Count, values5G.Count, result);
+    }
+
     public static double Percentile(IReadOnlyList<double> values, double p)
     {
         if (values.Count == 0) return 0;
