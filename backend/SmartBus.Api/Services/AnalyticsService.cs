@@ -76,9 +76,16 @@ public sealed class TrendRecorder(AnalyticsService analytics) : BackgroundServic
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
-        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(30));
-        do analytics.RecordTrendPoint();
-        while (await timer.WaitForNextTickAsync(stoppingToken));
+        try
+        {
+            await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
+            using var timer = new PeriodicTimer(TimeSpan.FromSeconds(30));
+            do analytics.RecordTrendPoint();
+            while (await timer.WaitForNextTickAsync(stoppingToken));
+        }
+        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+        {
+            // shutdown normal
+        }
     }
 }

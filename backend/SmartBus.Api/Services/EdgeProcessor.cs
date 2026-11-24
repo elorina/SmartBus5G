@@ -53,10 +53,17 @@ public sealed class EdgeProcessor(
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        await foreach (var msg in bus.ReadAllAsync(stoppingToken))
+        try
         {
-            try { Process(msg); }
-            catch (Exception ex) { logger.LogWarning(ex, "Telemetri e pavlefshme nga {BusId}", msg.BusId); }
+            await foreach (var msg in bus.ReadAllAsync(stoppingToken))
+            {
+                try { Process(msg); }
+                catch (Exception ex) { logger.LogWarning(ex, "Telemetri e pavlefshme nga {BusId}", msg.BusId); }
+            }
+        }
+        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+        {
+            // shutdown normal
         }
     }
 

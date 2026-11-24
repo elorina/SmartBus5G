@@ -74,14 +74,21 @@ public sealed class BusSimulator(
 
         var dt = options.TickMilliseconds / 1000.0;
         using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(options.TickMilliseconds));
-        while (await timer.WaitForNextTickAsync(stoppingToken))
+        try
         {
-            if (options.RespectServiceHours && !InService()) continue;
-            var now = DateTimeOffset.UtcNow;
-            List<TelemetryMessage> batch;
-            lock (_lock)
-                batch = _buses.Select(b => Step(b, now, dt)).ToList();
-            foreach (var m in batch) await bus.PublishAsync(m, stoppingToken);
+            while (await timer.WaitForNextTickAsync(stoppingToken))
+            {
+                if (options.RespectServiceHours && !InService()) continue;
+                var now = DateTimeOffset.UtcNow;
+                List<TelemetryMessage> batch;
+                lock (_lock)
+                    batch = _buses.Select(b => Step(b, now, dt)).ToList();
+                foreach (var m in batch) await bus.PublishAsync(m, stoppingToken);
+            }
+        }
+        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+        {
+            // shutdown normal
         }
     }
 
